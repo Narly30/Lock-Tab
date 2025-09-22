@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Dashboard</title>
+</head>
+<body>
+  <h1>Teacher Dashboard</h1>
+  <table border="1" cellpadding="8">
+    <thead>
+      <tr><th>Student</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody id="students"></tbody>
+  </table>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const tbody = document.getElementById('students');
+
+    socket.on('studentList', students => {
+      tbody.innerHTML = '';
+      for (const [id, s] of Object.entries(students)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${s.username}</td>
+          <td>${s.status}</td>
+          <td>
+            ${s.status === 'locked'
+              ? `<button onclick="unlock('${id}')">Unlock</button>`
+              : ''}
+          </td>`;
+        tbody.appendChild(tr);
+      }
+    });
+
+    window.unlock = function(id) {
+      socket.emit('teacherUnlockOne', id);
+    };
+  </script>
+</body>
+</html>

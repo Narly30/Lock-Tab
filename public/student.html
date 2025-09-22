@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Student</title>
+</head>
+<body>
+  <h1>Student Page</h1>
+  <p>Switch tabs twice to lock your page.</p>
+
+  <div id="lockScreen" style="
+    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.9); color:white; font-size:20px;
+    justify-content:center; align-items:center; flex-direction:column;">
+    <p>Locked! Waiting for teacher to unlock.</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    // ⚠️ In a real app you’d pull the username from the login token
+    const username = localStorage.getItem('username') || prompt('Enter your username');
+
+    socket.emit('studentJoin', { username });
+
+    const lockScreen = document.getElementById('lockScreen');
+    let count = 0;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        count++;
+        if (count >= 2) {
+          lockScreen.style.display = 'flex';
+          socket.emit('studentLocked');
+        }
+      }
+    });
+
+    socket.on('unlockStudent', () => {
+      lockScreen.style.display = 'none';
+      count = 0;
+      alert('Teacher unlocked you!');
+    });
+  </script>
+</body>
+</html>
