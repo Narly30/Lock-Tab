@@ -18,7 +18,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
-    // ⚠️ In a real app you’d pull the username from the login token
     const username = localStorage.getItem('username') || prompt('Enter your username');
 
     socket.emit('studentJoin', { username });

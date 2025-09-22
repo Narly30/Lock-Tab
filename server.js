@@ -1,4 +1,3 @@
-// server.js
 const express = require('express');
 const http = require('http');
 const socketIo = require('socket.io');
@@ -19,7 +18,6 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// ----- SIGNUP -----
 app.post('/signup', async (req, res) => {
   const { username, password, role } = req.body;
   if (!username || !password || !role) {
@@ -36,7 +34,6 @@ app.post('/signup', async (req, res) => {
   );
 });
 
-// ----- LOGIN -----
 app.post('/login', (req, res) => {
   const { username, password } = req.body;
   db.get('SELECT * FROM users WHERE username = ?', [username], async (err, user) => {
@@ -48,19 +45,16 @@ app.post('/login', (req, res) => {
   });
 });
 
-// ===== Socket.io student tracking =====
-const students = {}; // { socketId: { username, status } }
+const students = {}; 
 
 io.on('connection', socket => {
   console.log('Client connected:', socket.id);
 
-  // student announces they joined
   socket.on('studentJoin', ({ username }) => {
     students[socket.id] = { username, status: 'unlocked' };
     io.emit('studentList', students);
   });
 
-  // student sends lock status
   socket.on('studentLocked', () => {
     if (students[socket.id]) {
       students[socket.id].status = 'locked';
@@ -68,7 +62,6 @@ io.on('connection', socket => {
     }
   });
 
-  // teacher unlocks a specific student
   socket.on('teacherUnlockOne', socketId => {
     io.to(socketId).emit('unlockStudent');
     if (students[socketId]) {
